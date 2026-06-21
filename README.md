@@ -31,11 +31,12 @@ breast-cancer-diagnostic-ml/
 │   ├── phase1_data_exploration.ipynb   # Data loading, EDA, preprocessing
 │   ├── phase2_model_training.ipynb     # Training 4 classification models
 │   ├── phase3_evaluation.ipynb         # Test evaluation, ROC, confusion matrices
-│   └── phase6_ensemble_and_cv.ipynb    # Decision Tree, Random Forest, 5-fold CV
+│   ├── phase6_ensemble_and_cv.ipynb    # Decision Tree, Random Forest, 5-fold CV
+│   └── phase7_verification_and_fix.ipynb # Integrity audit, verified results
 ├── data/                               # Processed .npy train/val/test splits
 ├── models/                             # Saved .pkl model & scaler files (6 models + scaler)
 ├── plots/                              # All generated visualizations
-├── reports/                            # Project reports & documentation
+├── reports/                            # Verified results CSV & documentation
 ├── streamlit_app/
 │   └── app.py                          # Interactive diagnostic dashboard (6 models)
 ├── requirements.txt
@@ -46,26 +47,37 @@ breast-cancer-diagnostic-ml/
 
 ## 🏆 Models & Results
 
-All six models were evaluated on a **held-out test set (15%)** that was never seen during training or validation:
+All six models were evaluated on a **held-out test set (86 samples, ~15%)** that was never seen during training or validation. Results were independently verified in Phase 7 (`phase7_verification_and_fix.ipynb`).
 
-| Model | Accuracy | Precision | Recall | F1-Score | AUC |
-|:------|:--------:|:---------:|:------:|:--------:|:---:|
-| **Logistic Regression** | **98.8%** | 98.2% | **100%** | **99.1%** | **0.9954** |
-| SVM (RBF) | 97.7% | 96.4% | 100% | 98.2% | 0.9959 |
-| Neural Network (MLP) | 94.2% | 93.0% | 98.1% | 95.5% | 0.9896 |
-| Decision Tree | 93.0% | 91.4% | 98.1% | 94.6% | 0.9494 |
-| Naive Bayes | 90.7% | 89.7% | 96.3% | 92.9% | 0.9780 |
-| Random Forest | 88.4% | 89.3% | 92.6% | 90.9% | 0.9809 |
+> **Note on Recall:** sklearn defaults to `pos_label=1` (Benign). The **Sensitivity** column shows Recall for the Malignant class (`pos_label=0`), which is the clinically critical metric.
 
-**Logistic Regression** was selected as the recommended model for deployment. In a medical diagnostic context, **Recall** (sensitivity) is prioritized over accuracy because a **False Negative** — telling a cancer patient they are healthy — carries far greater consequences than a False Positive. Logistic Regression achieved **perfect Recall (100%)** on the test set, meaning **zero missed cancer cases** out of 85 test samples. Its AUC of **0.9954** confirms excellent discriminative power across all classification thresholds, and its interpretable coefficients allow clinicians to understand *why* a prediction was made.
+| Model | Accuracy | Precision | Recall (Benign) | Sensitivity (Malignant) | F1-Score | AUC |
+|:------|:--------:|:---------:|:------:|:--------:|:--------:|:---:|
+| **Logistic Regression** | **98.8%** | 98.2% | **100%** | **96.9%** | **99.1%** | 0.9954 |
+| SVM (RBF) | 97.7% | 96.4% | 100% | 93.8% | 98.2% | **0.9959** |
+| Neural Network (MLP) | 94.2% | 93.0% | 98.1% | 87.5% | 95.5% | 0.9896 |
+| Decision Tree | 93.0% | 91.4% | 98.1% | 84.4% | 94.6% | 0.9494 |
+| Naive Bayes | 90.7% | 89.7% | 96.3% | 81.3% | 92.9% | 0.9780 |
+| Random Forest | 88.4% | 89.3% | 92.6% | 81.3% | 90.9% | 0.9809 |
+
+**Logistic Regression** was selected as the recommended model for deployment. In a medical diagnostic context, **Sensitivity** (Malignant Recall) is prioritized because a **False Negative** — telling a cancer patient they are healthy — carries far greater consequences than a False Positive. Logistic Regression achieved the **highest Sensitivity (96.9%)** on the test set, missing only 1 of 32 malignant cases. Its AUC of **0.9954** confirms excellent discriminative power across all classification thresholds, and its interpretable coefficients allow clinicians to understand *why* a prediction was made.
 
 ---
 
 ## 🔄 Cross-Validation
 
-5-fold cross-validation was performed on all 6 models using the combined train+validation set, scoring on **Recall**. This provides a more reliable estimate of model performance than a single train/test split by evaluating each model across 5 different data partitions.
+5-fold stratified cross-validation was performed on all 6 models using the combined train+validation set (483 samples), scoring on **Malignant Recall (`pos_label=0`)**. Verified in Phase 7.
 
-All models demonstrated **stable Recall** across folds, with Logistic Regression and SVM showing the lowest standard deviation — confirming they generalize consistently to unseen patient data regardless of the specific train/test composition.
+| Model | CV Recall Mean | CV Recall Std |
+|:------|:--------------:|:-------------:|
+| **Random Forest** | **96.7%** | **±2.1%** |
+| Logistic Regression | 95.6% | ±3.8% |
+| SVM (RBF) | 95.6% | ±4.5% |
+| Neural Network (MLP) | 93.9% | ±4.1% |
+| Decision Tree | 93.9% | ±3.7% |
+| Naive Bayes | 91.7% | ±5.0% |
+
+Random Forest achieved the **highest mean CV Recall** with the **lowest standard deviation**, confirming it generalizes most consistently. Logistic Regression and SVM tied for second with identical mean recall. The standard deviation tells us about model stability — lower values indicate the model performs consistently regardless of which data partition is used for training.
 
 ---
 
