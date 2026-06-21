@@ -135,7 +135,7 @@ MODELS_DIR = os.path.join(PROJECT_ROOT, "models")
 
 @st.cache_resource
 def load_models():
-    """Load scaler and all 4 trained models from disk (cached)."""
+    """Load scaler and all 6 trained models from disk (cached)."""
     scaler = joblib.load(os.path.join(MODELS_DIR, "scaler.pkl"))
     model_dict = {
         "Logistic Regression": joblib.load(
@@ -149,6 +149,12 @@ def load_models():
         ),
         "Neural Network (MLP)": joblib.load(
             os.path.join(MODELS_DIR, "neural_network.pkl")
+        ),
+        "Decision Tree": joblib.load(
+            os.path.join(MODELS_DIR, "decision_tree.pkl")
+        ),
+        "Random Forest": joblib.load(
+            os.path.join(MODELS_DIR, "random_forest.pkl")
         ),
     }
     return scaler, model_dict
@@ -186,77 +192,85 @@ model_icons = {
     "Naive Bayes": "🎲",
     "SVM (RBF)": "🧠",
     "Neural Network (MLP)": "⚡",
+    "Decision Tree": "🌲",
+    "Random Forest": "🌳",
 }
 
-cols = st.columns(4)
+# Display models in 2 rows of 3
+model_items = list(models.items())
 predictions = {}  # store predictions for consensus
 
-for col, (name, model) in zip(cols, models.items()):
-    with col:
-        # Predict
-        pred = model.predict(input_scaled)[0]
-        predictions[name] = pred
+for row_start in range(0, len(model_items), 3):
+    row_models = model_items[row_start:row_start + 3]
+    cols = st.columns(len(row_models))
 
-        # Get confidence
-        if hasattr(model, "predict_proba"):
-            proba = model.predict_proba(input_scaled)[0]
-            confidence = proba[pred] * 100
-        elif hasattr(model, "decision_function"):
-            # SVM: convert decision function to pseudo-confidence
-            decision = model.decision_function(input_scaled)[0]
-            # Sigmoid approximation for interpretability
-            confidence = 1 / (1 + np.exp(-abs(decision))) * 100
-        else:
-            confidence = 0.0
+    for col, (name, model) in zip(cols, row_models):
+        with col:
+            # Predict
+            pred = model.predict(input_scaled)[0]
+            predictions[name] = pred
 
-        # Display
-        label = "BENIGN 🟢" if pred == 1 else "MALIGNANT 🔴"
-        icon = model_icons.get(name, "🤖")
+            # Get confidence
+            if hasattr(model, "predict_proba"):
+                proba = model.predict_proba(input_scaled)[0]
+                confidence = proba[pred] * 100
+            elif hasattr(model, "decision_function"):
+                # SVM: convert decision function to pseudo-confidence
+                decision = model.decision_function(input_scaled)[0]
+                # Sigmoid approximation for interpretability
+                confidence = 1 / (1 + np.exp(-abs(decision))) * 100
+            else:
+                confidence = 0.0
 
-        st.markdown(f"### {icon} {name}")
+            # Display
+            label = "BENIGN 🟢" if pred == 1 else "MALIGNANT 🔴"
+            icon = model_icons.get(name, "🤖")
 
-        if pred == 1:
-            st.success(f"**{label}**")
-        else:
-            st.error(f"**{label}**")
+            st.markdown(f"### {icon} {name}")
 
-        st.metric(
-            label="Confidence",
-            value=f"{confidence:.1f}%",
-        )
+            if pred == 1:
+                st.success(f"**{label}**")
+            else:
+                st.error(f"**{label}**")
+
+            st.metric(
+                label="Confidence",
+                value=f"{confidence:.1f}%",
+            )
 
 # ── Consensus Verdict ──
 st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
 st.subheader("🏛️ Consensus Verdict")
 
+total_models = len(predictions)
 pred_values = list(predictions.values())
 malignant_count = pred_values.count(0)
 benign_count = pred_values.count(1)
 
-if malignant_count >= 3:
+if malignant_count >= 4:
     st.error(
-        f"🔴 **MALIGNANT** — {malignant_count}/4 models agree this tumor "
+        f"🔴 **MALIGNANT** — {malignant_count}/{total_models} models agree this tumor "
         f"is likely **malignant**. Immediate further clinical evaluation "
         f"is strongly recommended."
     )
-elif benign_count >= 3:
+elif benign_count >= 4:
     st.success(
-        f"🟢 **BENIGN** — {benign_count}/4 models agree this tumor "
+        f"🟢 **BENIGN** — {benign_count}/{total_models} models agree this tumor "
         f"is likely **benign**. Routine follow-up is recommended."
     )
 else:
     st.warning(
-        "⚠️ **INCONCLUSIVE** — Models are split (2 vs 2). The results "
-        "are not decisive. Additional clinical testing and specialist "
+        f"⚠️ **INCONCLUSIVE** — Models are split ({malignant_count} vs {benign_count}). "
+        "The results are not decisive. Additional clinical testing and specialist "
         "consultation are strongly recommended."
     )
 
 # Show vote breakdown
 vote_col1, vote_col2 = st.columns(2)
 with vote_col1:
-    st.metric("Malignant Votes", f"{malignant_count} / 4")
+    st.metric("Malignant Votes", f"{malignant_count} / {total_models}")
 with vote_col2:
-    st.metric("Benign Votes", f"{benign_count} / 4")
+    st.metric("Benign Votes", f"{benign_count} / {total_models}")
 
 # ────────────────────────────────────────────────────────────
 # SECTION 5 — Disclaimer
