@@ -13,6 +13,11 @@
 
 ---
 
+**📚 Documentation:** [Technical Documentation](https://docs.google.com/document/d/1TmIef1F1yd8vfFU4tyHs0_D3Os_nyvNridhpbuWqtKE/edit?usp=sharing)  
+**📊 Presentation:** [Project Slides](https://docs.google.com/presentation/d/1kFSKbiXuMFXzI4kqH_jFznrpq-LDg4iTIV8qJMkOcSc/edit?usp=sharing)
+
+---
+
 ## 📖 Overview
 
 Breast cancer is one of the most prevalent cancers worldwide, and early detection dramatically improves survival rates. This project implements a **complete, end-to-end machine learning pipeline** — from raw data exploration through model evaluation to an interactive diagnostic dashboard — that classifies breast tumors as **Malignant** or **Benign** using six distinct classification algorithms spanning linear models, probabilistic methods, kernel machines, neural networks, and ensemble learning.
@@ -165,9 +170,15 @@ The models were trained exclusively on the **Wisconsin Breast Cancer Dataset**, 
 
 ---
 
-## 👨‍💻 Author
+## 👨‍💻 Authors
 
-**Rebira Olin**
+This project was collaboratively developed by the following team members:
+- **Rajaf Dereje** (ETS1123/15)
+- **Rebira Oli** (ETS1128/15)
+- **Kidist Alemayehu** (ETS0771/15)
+- **Mikiyas Mechalo** (ETS0944/15)
+- **Paul Bereket** (ETS1113/15)
+- **Philipos Hailu** (ETS1118/15)
 
 - 🏫 **University:** Addis Ababa Science and Technology University (AASTU)
 - 📚 **Course:** Introduction to Machine Learning (SWEG4112)

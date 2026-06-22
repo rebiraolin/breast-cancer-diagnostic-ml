@@ -2,7 +2,13 @@
 
 ## 1. PROJECT METADATA
 - **Title:** Breast Cancer Diagnostic ML System
-- **Author:** Rebira Olin
+- **Authors / Team Members:** 
+  - Rajaf Dereje (ETS1123/15)
+  - Rebira Oli (ETS1128/15)
+  - Kidist Alemayehu (ETS0771/15)
+  - Mikiyas Mechalo (ETS0944/15)
+  - Paul Bereket (ETS1113/15)
+  - Philipos Hailu (ETS1118/15)
 - **University:** Addis Ababa Science and Technology University (AASTU)
 - **Course:** Introduction to Machine Learning (SWEG4112)
 - **Submission Date:** June 2026
